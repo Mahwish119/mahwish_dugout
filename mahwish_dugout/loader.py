@@ -1,6 +1,7 @@
 """functions that read players and teams from csv file"""
 
 import csv
+import json
 from mahwish_dugout.models import Player, FantacyTeam, find_player
 
 def load_players(path):
@@ -61,3 +62,30 @@ def read_team_rows(path):
 
     with open(path, newline="", encoding="utf-8")as f:
         return list(csv.DictReader(f))
+
+# ... at the bottom of the file ...
+ 
+ 
+def read_team_entries(path):
+    """Return the raw entries of a teams JSON file, without building any teams."""
+ 
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+ 
+ 
+def save_teams_json(path, teams):
+    """Write a list of FantacyTeams to a JSON file."""
+ 
+    data = [team.to_dict() for team in teams]
+ 
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+ 
+ 
+def load_teams_json(path, players):
+    """Return a list of FantacyTeams read from a JSON file."""
+ 
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+ 
+    return [FantacyTeam.from_dict(entry, players) for entry in data]

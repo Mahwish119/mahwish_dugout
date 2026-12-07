@@ -1,123 +1,73 @@
+"""Session 2 checkpoint: Player and FantasyTeam, with one XI typed in by hand."""
 
 
-from mahwish_dugout.errors import InvalidTeamError, PlayerNotFoundError
+class Player:
+    """One real cricketer in the PSL player list."""
 
-from mahwish_dugout.loader import (
-    load_players,
-    load_team,
-    load_teams,
-    read_team_rows,
-    team_from_row,
-)
+    def __init__(self, player_id, name, franchise, role, credits):
+        self.player_id = player_id
+        self.name = name
+        self.franchise = franchise
+        self.role = role
+        self.credits = credits
 
- 
- 
-def show_pool(players):
-    """Print how many players there are per franchise and per role."""
- 
-    by_franchise = {}
-    by_role = {}
- 
-    for player in players.values():
-        # .get(key, 0) gives 0 the first time we see a key, then we add 1
-        by_franchise[player.franchise] = by_franchise.get(player.franchise, 0) + 1
-        by_role[player.role] = by_role.get(player.role, 0) + 1
- 
-    print("Players by franchise:")
-    for franchise in sorted(by_franchise):
-        print(f"  {franchise}: {by_franchise[franchise]}")
- 
-    print("Players by role:")
-    for role in sorted(by_role):
-        print(f"  {role}: {by_role[role]}")
-
-def show_team(team):
-    """print a team's players, cost and captains."""
-    print(f"\n Team {team.team_name }  by  {team.owner}: ")
-    for player in team.players:
-        print(f"   {player}")
-    print (f"total credits: {team.total_credits()}")
-    print(f"Captain:  {team.captain.name}, Vice-captain:  {team.vice_captain.name }")
-
-def report(team_name, problems):
-    """Print one verdict. An empty list of problems means the team is legal."""
- 
-    if not problems:
-        print(f"  {team_name}: LEGAL")
-        return
- 
-    print(f"  {team_name}: REJECTED")
-    for problem in problems:
-        print(f"    - {problem}")
- 
- 
-def report_on_row(row, players):
-    """Build one team from a CSV row and say whether it is legal. 
-    Both things that can be wrong are caught here, so one bad team never stops the rest of the file. """
- 
-    try:
-        team = team_from_row(row, players)
-        team.validate()
-    except PlayerNotFoundError as error:
-        report(row["team_name"], [str(error)])
-    except InvalidTeamError as error:
-        report(error.team_name, error.problems)
-    else:
-        report(team.team_name, [])
+    def __str__(self):
+        return f"{self.name} ({self.franchise}, {self.role}, {self.credits} cr)"
 
 
+class FantasyTeam:
+    """A fantasy XI picked by one person."""
+
+    def __init__(self, team_name, owner):
+        self.team_name = team_name
+        self.owner = owner
+        self.players = []
+        self.captain = None
+        self.vice_captain = None
+
+    def add_player(self, player):
+        self.players.append(player)
+
+    def total_credits(self):
+        total = 0
+        for player in self.players:
+            total = total + player.credits
+        return total
+
+    def count_by_role(self):
+        counts = {"WK": 0, "BAT": 0, "AR": 0, "BOWL": 0}
+        for player in self.players:
+            counts[player.role] = counts[player.role] + 1
+        return counts
+
+    def set_captain(self, captain, vice_captain):
+        self.captain = captain
+        self.vice_captain = vice_captain
+
+    def __str__(self):
+        size = len(self.players)
+        cost = self.total_credits()
+        return f"{self.team_name} (owner: {self.owner}, {size} players, {cost} cr)"
 
 
-def main():
-    players = load_players("data\\players.csv")
-    show_pool(players)
-    my_team = load_team("data\\my_team.csv", players)
-    show_team(my_team)
-    print("\nMy team")
-    report(my_team.team_name, my_team.check_rules())
+# team = FantasyTeam("Dugout Demo XI", "Haroon")
+# mendis = Player("P086", "BKG Mendis", "Peshawar Zalmi", "WK", 8.0)
+# fakhar = Player("P056", "Fakhar Zaman", "Lahore Qalandars", "BAT", 8.5)
+# smith = Player("P075", "SPD Smith", "Multan Sultans", "BAT", 7.5)
+# nawaz = Player("P106", "Hassan Nawaz", "Quetta Gladiators", "BAT", 9.5)
+# shafique = Player("P054", "Abdullah Shafique", "Lahore Qalandars", "BAT", 8.5)
+# saim = Player("P012", "Saim Ayub", "Hyderabad Kingsmen", "AR", 10.5)
+# sams = Player("P064", "DR Sams", "Lahore Qalandars", "AR", 9.0)
+# hasan = Player("P046", "Hasan Ali", "Karachi Kings", "BOWL", 10.0)
+# joseph = Player("P113", "AS Joseph", "Quetta Gladiators", "BOWL", 9.5)
+# usama = Player("P070", "Usama Mir", "Lahore Qalandars", "BOWL", 9.5)
+# asif = Player("P133", "Asif Afridi", "Rawalpindiz", "BOWL", 6.5)
 
-    print("The six sample teams from week 1")
-    for team in load_teams("data\\sample_teams.csv", players):
-        report(team.team_name, team.check_rules())
+# for player in [mendis, fakhar, smith, nawaz, shafique, saim, sams, hasan, joseph, usama, asif]:
+#     team.add_player(player)
+# team.set_captain(saim, hasan)
 
-    print("the six teams the legal office could not accept")
-    for row in read_team_rows("data\\bad_teams.csv"):
-        report_on_row(row,players)
-
-    print("\n Done. Six team were refused and the program did not crash. ")
-
-    #team = load_teams("data\\sample_teams.csv", players)
-
-    # legal = []
-    # illegal = []
- 
-    # for team in teams:
-    #     show_team(team)
- 
-    #     errors = team.check_rules()
-    #     if errors:
-    #         illegal.append(team)
-    #         print("ILLEGAL:")
-    #         for error in errors:
-    #             print(f"  - {error}")
-    #     else:
-    #         legal.append(team)
-    #         print("LEGAL")
- 
-    # print(f"\nSummary: {len(legal)} legal, {len(illegal)} illegal out of {len(teams)} teams")
- 
-    # print("Legal teams:")
-    # for team in legal:
-    #     print(f"  {team.team_name}")
- 
-    # print("Illegal teams:")
-    # for team in illegal:
-    #     print(f"  {team.team_name}")
- 
-
- 
- 
-
-# Only run when this file is executed directly, not when it is imported
-if __name__ == "__main__":
-    main()
+# print(team)
+# print("Roles:", team.count_by_role())
+# print("Captain:", team.captain)
+# print("Vice-captain:", team.vice_captain)

@@ -67,19 +67,31 @@ def check_captains(team):
 
 def check_no_duplicates(team):
     """there must be no duplication of player_id """
-    i=0
-    id={}
-    id=team.player_id[]
-    t=len(id)
-    for i in range(i,t-2):
-      #print(f"i is {i}")
-      dup=id[i]
-      l=i+1
-      for r in range (l,t):
-         if dup==id[r]:
-             print(f"duplication of a player is not allowed id {dup} is duplicated")
-             break
-         else:
-             r+1      
-      i+1
-      dup=""
+    errors = []
+    ids = [player.player_id for player in team.players]
+    t= len(ids)
+    for i in range(t-1):
+        dup = ids[i]
+        for r in range(i+1, t):
+            if dup == ids[r]:
+                errors.append(f"duplication of a player is not allowed id {dup} is duplicated")
+                break
+    return errors
+    # i=0
+    # id=[]
+    # for player in team.players:
+    #     id.append(player.player_id)
+    # t=len(id)
+    # for i in range(i,t-2):
+    #   #print(f"i is {i}")
+    #   dup=id[i]
+    #   l=i+1
+    #   for r in range (l,t):
+    #      if dup==id[r]:
+    #          errors.append(f"duplication of a player is not allowed id {dup} is duplicated")
+    #          break
+    #      else:
+    #          r+1      
+    #   i+1
+
+    

@@ -10,7 +10,29 @@ def load_match(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
-
+def match_summary(match):
+    """Return the headline facts of a match as a dict of plain values."""
+ 
+    info = match["info"]
+    outcome = info["outcome"]
+ 
+    # A match with no result has no winner and no margin, so use .get()
+    by = outcome.get("by", {})
+ 
+    if "runs" in by:
+        margin = f"by {by['runs']} runs"
+    elif "wickets" in by:
+        margin = f"by {by['wickets']} wickets"
+    else:
+        margin = ""
+ 
+    return {
+        "date": info["dates"][0],
+        "teams": info["teams"],
+        "venue": info["venue"],
+        "winner": outcome.get("winner", "no result"),
+        "margin": margin,
+    }
 def deliveries(match):
     """yield every deliveries as (batting_tem, over_number, delivery)"""
 
@@ -81,6 +103,36 @@ print(batter_runs(match, "Fakhar zaman"))
 print(batter_card(match, "Fakhar zaman"))
 print(batter_card(match, "Haseebullah khan"))
 
+title = ["runs","balls", "fours", "sixes" ]
+index=0
+
 for number in range(1,5):
-    match = load_match(f"data/matches/match_{number:02d}.json")
-    print(number, batter_runs(match, "Fakhar Zaman"))
+    match = load_match(f"data\\matches\\match_{number:02d}.json")
+    print(number, title[index], batter_runs(match, "Fakhar Zaman"))
+    index=index+1
+
+def innings_runs(match):
+    """Return a dict of batting team -> total runs scored, extras included."""
+ 
+    totals = {}
+ 
+    for team, over, delivery in deliveries(match):
+        totals[team] = totals.get(team, 0) + delivery["runs"]["total"]
+ 
+    return totals
+ 
+ 
+def top_scorers(match, how_many=3):
+    """Return the leading run-scorers as a list of (name, runs), highest first."""
+ 
+    runs = {}
+ 
+    for team, over, delivery in deliveries(match):
+        batter = delivery["batter"]
+        runs[batter] = runs.get(batter, 0) + delivery["runs"]["batter"]
+ 
+    ranked = sorted(runs.items(), key=lambda pair: pair[1], reverse=True)
+ 
+    return ranked[:how_many]
+ 
+ 
