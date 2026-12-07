@@ -5,8 +5,11 @@ from mahwish_dugout.errors import InvalidTeamError, PlayerNotFoundError
 from fastapi import FastAPI, HTTPException 
 from mahwish_dugout.loader import load_players, load_teams_json, save_teams_json
 from mahwish_dugout.models import FantacyTeam
+from types import SimpleNamespace
+from mahwish_dugout.rules import check_no_duplicates
 PLAYERS_CSV = "data\\players.csv"
 TEAMS_JSON= "data\\good_teams.json"
+
 app = FastAPI(
     title ="Dugout API",
     version = "2.0",
@@ -143,5 +146,23 @@ def list_teams():
             for team_id, team in sorted(teams.items())
         ],
     }
+class TeamCheckRequest(BaseModel):
+    team_name: str = "My Team"
+    player_ids: list[str]
 
-    
+
+@app.post("/teams/check-duplicates")
+def check_team_duplicates(payload: TeamCheckRequest):
+    # Build a team structure compatible with check_no_duplicates(team)
+    team = SimpleNamespace(
+        name=payload.team_name,
+        players=[SimpleNamespace(player_id=pid) for pid in payload.player_ids],
+    )
+
+    errors = check_no_duplicates(team)
+
+    return {
+        "team_name": payload.team_name,
+        "is_valid": len(errors) == 0,
+        "errors": errors,
+    }
