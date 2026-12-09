@@ -295,6 +295,41 @@ def class_leaderboard(teams, matches, roles):
 
     return table[["rank", "owner", "team_name", "total_points"]]
 
+def class_leaderboard(teams, matches, roles):
+    """Return the class leaderboard as a DataFrame, highest total first.
+
+    teams is the list of FantasyTeams from data/class_teams.csv. matches is a
+    list of loaded match files from this season.
+
+    Use team_season_points() from points.py. Do not rewrite the scoring here;
+    if the number is wrong, it is wrong in one place.
+
+    Columns: owner, team_name, total_points, and a rank starting at 1.
+
+    Check: data/leaderboard_after_match12.csv is the official table after the
+    twelve matches you have. If yours disagrees, the fault is almost always a
+    captain multiplier, and almost always applied twice.
+    """
+
+    rows = []
+
+    for team in teams:
+        # The same function the API uses. One scoring rule, in one place.
+        scored = team_season_points(team, matches, roles)
+        rows.append(
+            {
+                "owner": team.owner,
+                "team_name": team.team_name,
+                "total_points": scored["total"],
+            }
+        )
+
+    table = pd.DataFrame(rows).sort_values("total_points", ascending=False)
+    table["rank"] = range(1, len(table) + 1)
+
+    return table[["rank", "owner", "team_name", "total_points"]]
+
+
 
 def main():
     """Build both tables, print them, and save the report to report.csv.
@@ -307,7 +342,7 @@ def main():
     from mahwish_dugout.matches import load_match
     from mahwish_dugout.tally import player_roles
 
-    players = load_players("data/players.csv")
+    players = load_players("data\\players.csv")
     deliveries = load_deliveries()
 
     report = build_report(deliveries, players)
@@ -331,7 +366,12 @@ def main():
     print("Class leaderboard after 12 matches")
     print(class_leaderboard(teams, season, roles).to_string(index=False))
     print()
-
+    roles = player_roles(players)
+    teams = load_teams("data\\class_teams.csv", players)
+    season = [load_match(f"data\\matches\\match_{number:02d}.json") for number in range(1, 13)]
+    print("class leaderboard after 12 matches")
+    print(class_leaderboard(teams, season, roles).to_string(index=False))
+    print()
 
 
 if __name__ == "__main__":

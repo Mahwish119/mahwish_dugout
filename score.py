@@ -10,11 +10,12 @@ the point: run it again after every two or three.
 
 from mahwish_dugout.errors import PlayerNotFoundError
 from mahwish_dugout.loader import load_players, load_team, load_teams
-from mahwish_dugout.matches import load_match
+from mahwish_dugout.matches import load_match, load_all_matches
 from mahwish_dugout.tally import player_roles
 import mahwish_dugout.points as points
 
 RELEASED = range(1, 13)
+
 
 
 def main():
@@ -30,7 +31,7 @@ def main():
         my_team = None
 
     print()
-    season = [load_match(f"data\\matches\\match_{number:02d}.json") for number in RELEASED]
+    season = load_all_matches()
 
     if my_team is not None:
         print(f"{my_team.team_name}, owned by {my_team.owner}")
@@ -75,7 +76,7 @@ def show_team(my_team, season, roles):
 def show_class(players, season, roles):
     """Print the whole class, ranked."""
 
-    teams = load_teams("data/class_teams.csv", players)
+    teams = load_teams("data\\class_teams.csv", players)
     rows = []
     for team in teams:
         got = points.team_season_points(team, season, roles)

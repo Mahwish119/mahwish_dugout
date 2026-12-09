@@ -1,7 +1,10 @@
 """REAding a real match file """
 
 import json
+from pathlib import Path
 
+#from score import 
+RELEASED= range(1, 13)
 
 
 def load_match(path):
@@ -34,7 +37,7 @@ def match_summary(match):
         "margin": margin,
     }
 def deliveries(match):
-    """yield every deliveries as (batting_tem, over_number, delivery)"""
+    """yield every deliveries as (batting_team, over_number, delivery)"""
 
     for innings in match["innings"]:
         for over in innings["overs"]:
@@ -42,16 +45,30 @@ def deliveries(match):
                 yield innings["team"], over["over"], delivery
 
 
-# then, in m1.py
-match = load_match("data\\matches\\match_03.json")
-print(list(match.keys()))
-print(match["info"]["teams"])
-print(len(match["innings"]), "innings")
+# # then, in m1.py
+# match = load_match("data\\matches\\match_03.json")
+# print(list(match.keys()))
+# print(match["info"]["teams"])
+# print(len(match["innings"]), "innings")
+def load_all_matches():
+    """Return a list of all released matches, as dicts."""
+ 
+    matches = []
+ 
+    for number in RELEASED:
+        path = Path(f"data\\matches\\match_{number:02d}.json")
+        matches.append(load_match(path))
+
+    print(len(matches), "matches loaded")
+    return matches
 
 #then   
 count = 0 
-for team, over, ball in deliveries(match):
-    count = count + 1
+for match in load_all_matches():
+    for team, over, delivery in deliveries(match):
+        count = count + 1
+# for team, over, ball in deliveries(load_all_matches()):
+#     count = count + 1
 print(count, "delliveries in the match")
 
 

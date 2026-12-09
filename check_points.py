@@ -112,9 +112,9 @@ for iid in sorted(innings):
           safe(pts.batting_points, card, ro), int(keys[iid]["batting_points"]))
 
 spells = {}
-for row in rows("data/worked_spells.csv"):
+for row in rows("data\\worked_spells.csv"):
     spells.setdefault(row["spell_id"], []).append(row)
-skeys = {r["spell_id"]: r for r in rows("data/worked_spells_key.csv")}
+skeys = {r["spell_id"]: r for r in rows("data\\worked_spells_key.csv")}
 
 for sid in sorted(spells):
     conceded, bowl_legal, bowl_over = spell_arrays(spells[sid])
@@ -139,9 +139,9 @@ check("fielding_points (2 catches, 1 run out)",
 # ---------------------------------------------------------------------------
 # Session 10
 # ---------------------------------------------------------------------------
-players = load_players("data/players.csv")
+players = load_players("data\\players.csv")
 roles = player_roles(players)
-expected = rows("data/expected_points.csv")
+expected = rows("data\\expected_points.csv")
 
 wrong = 0
 checked = 0
@@ -150,7 +150,7 @@ scored_any = False
 
 for number in range(5, 10):
     name = f"match_{number:02d}"
-    match = load_match(f"data/matches/{name}.json")
+    match = load_match(f"data\\matches\\{name}.json")
     got = safe(pts.score_match, match, roles)
     if not got:
         continue
@@ -175,9 +175,9 @@ elif wrong:
 else:
     results.append((PASS, "score_match (matches 5-9)", f"all {checked} players correct"))
 
-teams = safe(load_teams, "data/class_teams.csv", players)
-season = [load_match(f"data/matches/match_{n:02d}.json") for n in range(1, 13)]
-official = {r["owner"]: float(r["total_points"]) for r in rows("data/leaderboard_after_match12.csv")}
+teams = safe(load_teams, "data\\class_teams.csv", players)
+season = [load_match(f"data\\matches\\match_{n:02d}.json") for n in range(1, 13)]
+official = {r["owner"]: float(r["total_points"]) for r in rows("data\\leaderboard_after_match12.csv")}
 
 if teams:
     for team in teams:

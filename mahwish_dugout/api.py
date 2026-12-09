@@ -1,14 +1,20 @@
 """uvicorn dugout.api :app --reload  then open http://127.0.0.1:8000/docs in a browser"""
 from pydantic import BaseModel, Field
- 
+import csv
+#from mahwish_dugout import season
 from mahwish_dugout.errors import InvalidTeamError, PlayerNotFoundError
 from fastapi import FastAPI, HTTPException 
 from mahwish_dugout.loader import load_players, load_teams_json, save_teams_json
+from mahwish_dugout.points import team_season_points, team_match_points
+from mahwish_dugout.matches import load_match
 from mahwish_dugout.models import FantacyTeam
+from mahwish_dugout.tally import player_roles
 from types import SimpleNamespace
+
 from mahwish_dugout.rules import check_no_duplicates
 PLAYERS_CSV = "data\\players.csv"
 TEAMS_JSON= "data\\good_teams.json"
+SAMPLE_TEAMS_CSV = "data\\sample_teams.csv"
 
 app = FastAPI(
     title ="Dugout API",
@@ -146,10 +152,57 @@ def list_teams():
             for team_id, team in sorted(teams.items())
         ],
     }
+
+@app.get("/teams/{team_id}/points")
+def get_team_points(team_id: int):
+    """return the points scored by one registered team in each of the 12 matches"""
+ 
+    if team_id not in teams:
+        raise HTTPException(status_code=404, detail=f"no team registered with id {team_id}")
+ 
+    team = teams[team_id]
+    roles = player_roles(players)
+    season = [load_match(f"data\\matches\\match_{number:02d}.json") for number in range(1, 13)]
+    scored = team_season_points(team, season, roles)
+    latest = team_season_points(team, season[-1:], roles)["players"] if season else[]
+ 
+    return {
+        "team_id": team_id,
+        "team_name": team.team_name,
+        "owner": team.owner,
+        "matches_played": len(season),
+        "total_points": scored["total"],
+        "per_match": scored["per_match"],
+        "players": latest,
+    }
 class TeamCheckRequest(BaseModel):
     team_name: str = "My Team"
     player_ids: list[str]
 
+
+@app.get("/teams/check-duplicates")
+def check_csv_duplicates():
+    results = []
+    with open(SAMPLE_TEAMS_CSV, mode="r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            # Split the semicolon-separated player IDs (e.g., "P059;P093;P115")
+            raw_players = row.get("players") or ""
+            player_ids = [pid.strip() for pid in raw_players.split(";") if pid.strip()]
+
+            team = SimpleNamespace(
+                name=row.get("team_name", "Unknown Team"),
+                players=[SimpleNamespace(player_id=pid) for pid in player_ids]
+            )
+
+            errors = check_no_duplicates(team)
+            results.append({
+                "team_name": team.name,
+                "is_valid": len(errors) == 0,
+                "errors": errors,
+            })
+
+    return results
 
 @app.post("/teams/check-duplicates")
 def check_team_duplicates(payload: TeamCheckRequest):

@@ -14,7 +14,7 @@ index=0
 print("leadig scores")
 
 for number in range(1,5):
-    match = load_match(f"data/matches/match_{number:02d}.json")
+    match = load_match(f"data\\matches\\match_{number:02d}.json")
     print(number, title[index], batter_card(match, "Fakhar Zaman"))
     index=index+1
 

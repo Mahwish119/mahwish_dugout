@@ -25,7 +25,7 @@ NUMERIC = [
 
 
 def compare_reports():
-    players = load_players("data/players.csv")
+    players = load_players("data\\players.csv")
 
     try:
         mine = build_report(load_deliveries(), players)
@@ -36,7 +36,7 @@ def compare_reports():
         print("  build_report() is not written yet.")
         return
 
-    want = pd.read_csv("data/reference_report.csv")
+    want = pd.read_csv("data\\reference_report.csv")
 
     missing = [c for c in want.columns if c not in mine.columns]
     extra = [c for c in mine.columns if c not in want.columns]
@@ -85,10 +85,10 @@ def compare_reports():
 
 
 def compare_leaderboard():
-    players = load_players("data/players.csv")
+    players = load_players("data\\players.csv")
     roles = player_roles(players)
-    teams = load_teams("data/class_teams.csv", players)
-    season = [load_match(f"data/matches/match_{n:02d}.json") for n in range(1, 13)]
+    teams = load_teams("data\\class_teams.csv", players)
+    season = [load_match(f"data\\matches\\match_{n:02d}.json") for n in range(1, 13)]
 
     try:
         mine = class_leaderboard(teams, season, roles)
@@ -99,7 +99,7 @@ def compare_leaderboard():
         print("  class_leaderboard() is not written yet.")
         return
 
-    want = pd.read_csv("data/leaderboard_after_match12.csv")
+    want = pd.read_csv("data\\leaderboard_after_match12.csv")
     a = dict(zip(mine["owner"], mine["total_points"]))
     clean = True
 
